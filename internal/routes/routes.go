@@ -18,11 +18,17 @@ func Setup(app *fiber.App) {
 	app.Post("/login", authHandler.Login)
 
 	protected := app.Group("/protected", middleware.JWTProtected())
-
-	protected.Get("", func(c *fiber.Ctx) error {
+	protected.Get("/", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{
 			"user_id": c.Locals("user_id"),
 			"role":    c.Locals("role"),
 		})
 	})
+
+	supplierService := services.NewSupplierService(database.DB)
+	supplierHandler := handlers.NewSupplierHandler(supplierService)
+
+	suppliers := app.Group("/suppliers", middleware.JWTProtected())
+	suppliers.Post("/", supplierHandler.Create)
+	suppliers.Get("/", supplierHandler.GetAll)
 }
