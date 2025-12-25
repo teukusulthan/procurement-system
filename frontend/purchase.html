@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Create Purchase</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="bg-gray-100 p-6">
+    <div class="max-w-3xl mx-auto bg-white p-6 rounded shadow space-y-4">
+      <h2 class="text-xl font-semibold">Create Purchase</h2>
+
+      <input
+        id="supplierId"
+        class="border p-2 rounded w-full"
+        placeholder="Supplier ID"
+      />
+
+      <div class="flex gap-2">
+        <input
+          id="itemId"
+          class="border p-2 rounded w-full"
+          placeholder="Item ID"
+        />
+        <input id="qty" class="border p-2 rounded w-32" placeholder="Qty" />
+        <button id="addItem" class="bg-blue-600 text-white px-4 rounded">
+          Add
+        </button>
+      </div>
+
+      <table class="w-full border">
+        <thead class="bg-gray-200">
+          <tr>
+            <th class="border p-2">Item ID</th>
+            <th class="border p-2">Qty</th>
+            <th class="border p-2">Action</th>
+          </tr>
+        </thead>
+        <tbody id="cart"></tbody>
+      </table>
+
+      <button id="submit" class="bg-green-600 text-white px-6 py-2 rounded">
+        Submit Order
+      </button>
+    </div>
+
+    <script>
+      const token = localStorage.getItem("token");
+      if (!token) window.location.href = "login.html";
+
+      let cart = [];
+
+      $("#addItem").click(() => {
+        cart.push({
+          item_id: Number($("#itemId").val()),
+          qty: Number($("#qty").val()),
+        });
+        renderCart();
+      });
+
+      function renderCart() {
+        $("#cart").empty();
+        cart.forEach((item, index) => {
+          $("#cart").append(`
+          <tr>
+            <td class="border p-2">${item.item_id}</td>
+            <td class="border p-2">${item.qty}</td>
+            <td class="border p-2">
+              <button class="remove text-red-500" data-index="${index}">
+                Remove
+              </button>
+            </td>
+          </tr>
+        `);
+        });
+      }
+
+      $("#cart").on("click", ".remove", function () {
+        cart.splice($(this).data("index"), 1);
+        renderCart();
+      });
+
+      $("#submit").click(() => {
+        $.ajax({
+          url: "http://localhost:8080/purchasings",
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+          contentType: "application/json",
+          data: JSON.stringify({
+            supplier_id: Number($("#supplierId").val()),
+            items: cart,
+          }),
+          success: function () {
+            alert("Purchase success");
+            cart = [];
+            renderCart();
+          },
+          error: function (err) {
+            alert(err.responseJSON.error);
+          },
+        });
+      });
+    </script>
+  </body>
+</html>
