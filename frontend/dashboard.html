@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="bg-gray-100 p-6">
+    <div class="max-w-2xl mx-auto bg-white p-6 rounded shadow">
+      <h2 class="text-xl font-semibold mb-4">Items Inventory</h2>
+
+      <ul id="itemList" class="space-y-2"></ul>
+
+      <a
+        href="purchase.html"
+        class="inline-block mt-4 bg-blue-600 text-white px-4 py-2 rounded"
+      >
+        Create Purchase
+      </a>
+    </div>
+
+    <script>
+      const token = localStorage.getItem("token");
+
+      // Kalau belum login
+      if (!token) {
+        window.location.href = "login.html";
+      }
+
+      $.ajax({
+        url: "http://localhost:8080/items",
+        method: "GET",
+        headers: {
+          Authorization: "Bearer " + token,
+        },
+        success: function (items) {
+          items.forEach((item) => {
+            $("#itemList").append(`
+            <li class="border p-2 rounded">
+              ${item.name} — Stock: ${item.stock} — Price: ${item.price}
+            </li>
+          `);
+          });
+        },
+        error: function () {
+          alert("Unauthorized");
+          window.location.href = "login.html";
+        },
+      });
+    </script>
+  </body>
+</html>
