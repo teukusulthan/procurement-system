@@ -24,6 +24,6 @@ func Connect() {
 	}
 
 	DB = db
-	db.AutoMigrate(&models.User{}, &models.Supplier{})
+	db.AutoMigrate(&models.User{}, &models.Supplier{}, &models.Item{})
 	log.Println("database connected")
 }

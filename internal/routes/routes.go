@@ -31,4 +31,12 @@ func Setup(app *fiber.App) {
 	suppliers := app.Group("/suppliers", middleware.JWTProtected())
 	suppliers.Post("/", supplierHandler.Create)
 	suppliers.Get("/", supplierHandler.GetAll)
+
+	itemService := services.NewItemService(database.DB)
+	itemHandler := handlers.NewItemHandler(itemService)
+
+	items := app.Group("/items", middleware.JWTProtected())
+	items.Post("/", itemHandler.Create)
+	items.Get("/", itemHandler.GetAll)
+
 }
