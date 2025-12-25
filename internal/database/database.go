@@ -6,7 +6,8 @@ import (
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 
-	"procurement-fiber/internal/config"
+	"procurement-system/internal/config"
+	"procurement-system/internal/models"
 )
 
 var DB *gorm.DB
@@ -17,6 +18,12 @@ func Connect() {
 		log.Fatal("failed to connect database:", err)
 	}
 
+	err = db.AutoMigrate(&models.User{})
+	if err != nil {
+		log.Fatal("failed to migrate user:", err)
+	}
+
 	DB = db
+	db.AutoMigrate(&models.User{})
 	log.Println("database connected")
 }

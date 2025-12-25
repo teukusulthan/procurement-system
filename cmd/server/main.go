@@ -5,8 +5,9 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"procurement-fiber/internal/config"
-	"procurement-fiber/internal/database"
+	"procurement-system/internal/config"
+	"procurement-system/internal/database"
+	"procurement-system/internal/routes"
 )
 
 func main() {
@@ -20,6 +21,8 @@ func main() {
 			"status": "ok",
 		})
 	})
+
+	routes.Setup(app)
 
 	log.Fatal(app.Listen(":8080"))
 }
